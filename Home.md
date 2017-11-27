@@ -1,41 +1,43 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<beans xmlns="http://www.springframework.org/schema/beans"
-	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ws="http://jax-ws.dev.java.net/spring/core"
-	xmlns:wss="http://jax-ws.dev.java.net/spring/servlet"
-	xsi:schemaLocation="http://www.springframework.org/schema/beans
-       http://www.springframework.org/schema/beans/spring-beans-2.5.xsd
-       http://jax-ws.dev.java.net/spring/core 
-       http://jax-ws.java.net/spring/core.xsd
-       http://jax-ws.dev.java.net/spring/servlet 
-       http://jax-ws.java.net/spring/servlet.xsd">
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<web-app xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xmlns="http://java.sun.com/xml/ns/javaee"
+         xsi:schemaLocation="http://java.sun.com/xml/ns/javaee
+http://java.sun.com/xml/ns/javaee/web-app_2_5.xsd"
+         id="WebApp_ID" version="2.5">
 
-	<bean id="employeeService" class="vn.com.techcombank.service.EmployeeServiceImpl">
-	</bean>
+    <display-name>bcs</display-name>
 
-	<bean id="bancaServiceEndpoint" class="vn.com.techcombank.ws.BancaServiceEndpoint">
-		<property name="employeeService" ref="employeeService" />
-	</bean>
+    <listener>
+        <listener-class>org.springframework.web.context.ContextLoaderListener</listener-class>
+    </listener>
+    
+    <servlet>
+        <servlet-name>jaxws-servlet</servlet-name>
+        <servlet-class>com.sun.xml.ws.transport.http.servlet.WSSpringServlet</servlet-class>
+        <load-on-startup>1</load-on-startup>
+    </servlet>
+
+	<servlet-mapping>
+        <servlet-name>jaxws-servlet</servlet-name>
+        <url-pattern>/banca/*</url-pattern>
+    </servlet-mapping>
 	
-	<wss:binding url="/banca">
-		<wss:service>
-			<ws:service bean="#bancaServiceEndpoint" />
-		</wss:service>
-	</wss:binding>
-	<!-- Websphere datasource -->
-	<bean id="wasDataSource" class="org.springframework.jndi.JndiObjectFactoryBean">
-		 <property name="jndiName" value="java:comp/env/jdbc/springdb"/>
-		 <property name="lookupOnStartup" value="false"/>
-		 <property name="cache" value="true"/>
-		 <property name="proxyInterface" value="javax.sql.DataSource"/>
-	</bean>
-	
-	<!-- Alternatively, from Spring 2.5 onwards -->
-	<!-- <jee:jndi-lookup id=" wasDataSource "
-		 jndi-name="jdbc/springdb"
-		 cache="true"
-		 resource-ref="true"
-		 lookup-on-startup="false"
-		 proxy-interface="javax.sql.DataSource"/> -->
-		 
-	<!-- End websphere datasource -->
-</beans>
+	<context-param>
+    <param-name>contextConfigLocation</param-name>
+    <param-value>      
+      classpath:quartz-context.xml
+      <!-- classpath:appConfig.xml -->
+      classpath:applicationContext.xml
+    </param-value>
+  </context-param>
+  
+  <!--  WebSphere-managed resources -->
+	<resource-ref>
+		<res-ref-name>jdbc/springdb</res-ref-name>
+		<res-type>javax.sql.DataSource</res-type>
+		<res-auth>Container</res-auth>
+		<res-sharing-scope>Shareable</res-sharing-scope>
+	</resource-ref>
+<!--  End WebSphere-managed resources -->
+
+</web-app>
