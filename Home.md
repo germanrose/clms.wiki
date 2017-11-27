@@ -1,5 +1,4 @@
-
-#mysql defined
+ #mysql defined
 #jdbc.driverClassName = com.mysql.jdbc.Driver
 #jdbc.url = jdbc:mysql://localhost:3306/bancass
 #jdbc.url = java:jboss/datasouces/MySqlDS
